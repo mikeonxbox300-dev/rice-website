@@ -1,0 +1,78 @@
+import { useEffect, useState } from "react";
+import api from "@/lib/api";
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import HowToOrder from "@/components/HowToOrder";
+import ProductCard from "@/components/ProductCard";
+import BuyModal from "@/components/BuyModal";
+import Footer from "@/components/Footer";
+
+export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [config, setConfig] = useState({ cashapp_tag: "$mike2shifty2", discord_url: "https://discord.gg/6MQsDPwQCe" });
+  const [selected, setSelected] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([api.get("/products"), api.get("/config")])
+      .then(([p, c]) => {
+        setProducts(p.data);
+        setConfig(c.data);
+      })
+      .catch((e) => console.error(e))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div data-testid="home-page">
+      <Navbar discordUrl={config.discord_url} />
+      <Hero discordUrl={config.discord_url} />
+
+      <section id="products" className="py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+            <div>
+              <div className="label">// inventory.list</div>
+              <h2 className="font-mono font-bold uppercase text-white text-3xl sm:text-4xl md:text-5xl tracking-tighter mt-2">
+                the catalog
+              </h2>
+            </div>
+            <div className="font-mono text-xs text-neutral-500">
+              {loading ? "loading..." : `${products.length} item${products.length === 1 ? "" : "s"}`}
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="card aspect-[4/5] animate-pulse" />
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <div className="card p-10 text-center text-neutral-500" data-testid="empty-products">
+              No products available yet. Come back soon.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} onBuy={setSelected} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <HowToOrder cashappTag={config.cashapp_tag} discordUrl={config.discord_url} />
+
+      <Footer discordUrl={config.discord_url} cashappTag={config.cashapp_tag} />
+
+      <BuyModal
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        product={selected}
+        cashappTag={config.cashapp_tag}
+        discordUrl={config.discord_url}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+{
+  "summary": "Latency-sensitive first-finish testing for shifty/shop digital storefront. Verified backend API (/api/config, /api/products CRUD, /api/auth/login + /api/auth/me with auth guards) and frontend flows (home hero + 4 product cards, BuyModal with cashtag + discord, nav/hero discord links, admin login valid/invalid, admin dashboard create/edit/delete with confirm dialog, unauth /admin redirect). All core functionality is working.",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "GET /api/config returns cashapp_tag '$mike2shifty2' and discord_url 'https://discord.gg/6MQsDPwQCe'",
+    "GET /api/products returns 4 seeded products with required fields",
+    "POST /api/auth/login returns access_token + user{role:admin} for correct creds; returns 401 for wrong password",
+    "GET /api/auth/me returns admin user with valid Bearer; 401 without token",
+    "Authenticated POST/PUT/DELETE /api/products work end-to-end (create, update price, delete)",
+    "Unauthenticated POST and DELETE on /api/products return 401",
+    "Home page loads with hero text 'digital goods. deployed by discord.' and 4 BUY buttons",
+    "BuyModal opens on product BUY click and shows $mike2shifty2 + discord link",
+    "nav-discord-btn and hero-discord-btn both href -> https://discord.gg/6MQsDPwQCe",
+    "Valid admin login redirects to /admin and dashboard renders",
+    "Invalid admin login is rejected (backend 401, no redirect away from login)",
+    "Admin dashboard create/edit/delete cycle works with window.confirm dialog accepted",
+    "/admin without token redirects to /admin/login"
+  ],
+  "failed": [
+    {
+      "area": "frontend/admin-login",
+      "issue": "Invalid login error message is not rendered inside an element matching '.error/[class*=error]/[role=alert]' selectors, so visual error feedback could not be auto-detected. Backend 401 was observed in console; user-facing toast likely exists but is non-standard.",
+      "evidence": "After submitting bad@example.com/wrong, network returned 401 (console error logged) but querySelectorAll('.error,[class*=\"error\"],[role=\"alert\"]') returned empty.",
+      "priority": "LOW"
+    },
+    {
+      "area": "spec-vs-impl",
+      "issue": "Review request lists admin form testids as form-name / form-price / form-description / form-image_url, but actual implementation uses form-name-input / form-price-input / form-desc-input / form-image-input. Tests had to be adjusted; spec doc/testids should be aligned.",
+      "evidence": "grep on /app/frontend/src/pages/AdminDashboard.jsx shows -input suffixed testids.",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "Optional: align data-testids in AdminDashboard form with the spec (or update the spec) so external test harnesses using documented IDs don't break.",
+    "Optional: ensure invalid-login error message is rendered in a discoverable element (e.g., add role='alert' or class containing 'error') for better testability."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

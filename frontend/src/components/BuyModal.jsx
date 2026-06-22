@@ -1,0 +1,104 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FaDiscord, FaCopy, FaCheck } from "react-icons/fa";
+import { SiCashapp } from "react-icons/si";
+import { toast } from "sonner";
+
+export default function BuyModal({ open, onClose, product, cashappTag, discordUrl }) {
+  const [copied, setCopied] = useState(false);
+  if (!product) return null;
+
+  const cashappUrl = `https://cash.app/${cashappTag.replace(/^\$/, "$")}`;
+  const handleCopy = () => {
+    navigator.clipboard.writeText(cashappTag);
+    setCopied(true);
+    toast.success("Cashtag copied");
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        data-testid="buy-modal"
+        className="!bg-[#0a0a0a] !border-2 !border-white !rounded-none !p-0 max-w-lg !shadow-[12px_12px_0px_0px_#00d632]"
+      >
+        <div className="p-6 border-b border-[#1f1f1f]">
+          <div className="flex items-center justify-between">
+            <span className="label">// checkout.exec</span>
+            <span className="label">order #{product.id.slice(0, 6)}</span>
+          </div>
+          <DialogHeader className="mt-3">
+            <DialogTitle className="font-mono uppercase text-white text-2xl tracking-tight">
+              {product.name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="mt-2 font-mono text-3xl font-extrabold text-white">
+            ${Number(product.price).toFixed(2)}
+          </div>
+        </div>
+
+        <div className="p-6 space-y-5">
+          <Step n="01" title="Send via Cashapp">
+            <div className="flex items-center gap-2 mt-2">
+              <div
+                className="flex-1 font-mono text-sm bg-[#0e0e0e] border border-[#1f1f1f] px-3 py-2 text-[#00d632] font-bold"
+                data-testid="modal-cashapp-tag"
+              >
+                {cashappTag}
+              </div>
+              <button
+                onClick={handleCopy}
+                className="btn-ghost"
+                data-testid="modal-copy-btn"
+              >
+                {copied ? <FaCheck /> : <FaCopy />} {copied ? "copied" : "copy"}
+              </button>
+            </div>
+            <a
+              href={cashappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-cash mt-3 w-full justify-center"
+              data-testid="modal-cashapp-link"
+            >
+              <SiCashapp /> Open Cashapp · ${Number(product.price).toFixed(2)}
+            </a>
+          </Step>
+
+          <Step n="02" title="Screenshot the payment">
+            <p className="text-sm text-neutral-400 mt-1">
+              Snap the confirmation screen showing the amount and recipient.
+            </p>
+          </Step>
+
+          <Step n="03" title="Open a ticket in Discord">
+            <p className="text-sm text-neutral-400 mt-1">
+              Drop your screenshot + product name in a new ticket. You&apos;ll get your goods.
+            </p>
+            <a
+              href={discordUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-discord mt-3 w-full justify-center"
+              data-testid="modal-discord-link"
+            >
+              <FaDiscord /> Join & Open Ticket
+            </a>
+          </Step>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function Step({ n, title, children }) {
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <span className="font-mono text-white font-extrabold text-2xl">{n}</span>
+        <h4 className="font-mono uppercase text-white text-base tracking-tight">{title}</h4>
+      </div>
+      <div className="pl-9">{children}</div>
+    </div>
+  );
+}
