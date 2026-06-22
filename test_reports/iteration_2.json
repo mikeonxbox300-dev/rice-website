@@ -1,0 +1,22 @@
+{
+  "summary": "Verified backend upload/auth/categories/featured roundtrip and frontend storefront category filter chips, featured + new-drop badges, footer disclaimer/support links, admin login, featured checkbox and image upload flow. All checks passed.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "POST /api/upload with admin Bearer + PNG returns {url:/api/files/..., path:...}; GET of url returns 200 image/png with bytes",
+    "POST /api/upload without auth returns 401",
+    "POST /api/upload with text/plain returns 400 'Only JPG/PNG/WEBP/GIF allowed'",
+    "GET /api/categories returns sorted distinct list (['Discord Bots','Ro Football'])",
+    "POST /api/products with featured=true persists; PUT featured=false round-trips via GET /api/products/{id}",
+    "Home: data-testid=category-filters visible; chips 'cat-filter-all', 'cat-filter-Discord Bots', 'cat-filter-Ro Football' present; clicking 'Discord Bots' filters to 1 product, active chip bg rgb(0,255,102) (#00ff66); 'all' restores 2 products",
+    "Home: badge-featured-<id> rendered for featured product; badge-new-<id> rendered (2 within 7-day window)",
+    "Footer: disclaimer contains 'educational purposes only'; footer-discord-btn visible; footer-email-btn href='mailto:respectrice97@gmail.com'",
+    "Admin login with respectrice97@gmail.com / Fatfat2011 succeeds and lands on /admin",
+    "Admin form: data-testid=form-featured-checkbox present; data-testid=form-upload-input + form-upload-label present",
+    "Admin upload: selecting small PNG triggers 'Image uploaded' toast, preview image with src=/api/files/... renders, 'OR PASTE URL' field populated with /api/files/rice-services/products/...; existing featured product shows '★ FEATURED' chip in admin row"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

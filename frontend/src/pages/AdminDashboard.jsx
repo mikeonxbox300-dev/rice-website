@@ -4,7 +4,7 @@ import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
-const empty = { name: "", price: "", description: "", image_url: "", category: "Digital", in_stock: true };
+const empty = { name: "", price: "", description: "", image_url: "", category: "Digital", in_stock: true, featured: false };
 
 export default function AdminDashboard() {
   const { user, loading, logout } = useAuth();
@@ -13,6 +13,7 @@ export default function AdminDashboard() {
   const [form, setForm] = useState(empty);
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate("/admin/login");
@@ -27,8 +28,37 @@ export default function AdminDashboard() {
     if (user) fetchProducts();
   }, [user]);
 
+  const handleUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Max file size is 5 MB");
+      return;
+    }
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const { data } = await api.post("/upload", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setForm((f) => ({ ...f, image_url: data.url }));
+      toast.success("Image uploaded");
+    } catch (err) {
+      const d = err.response?.data?.detail;
+      toast.error(typeof d === "string" ? d : "Upload failed");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
   const submit = async (e) => {
     e.preventDefault();
+    if (!form.image_url) {
+      toast.error("Please upload or paste an image URL");
+      return;
+    }
     setBusy(true);
     try {
       const payload = {
@@ -38,6 +68,7 @@ export default function AdminDashboard() {
         image_url: form.image_url,
         category: form.category || "Digital",
         in_stock: !!form.in_stock,
+        featured: !!form.featured,
       };
       if (editingId) {
         await api.put(`/products/${editingId}`, payload);
@@ -66,6 +97,7 @@ export default function AdminDashboard() {
       image_url: p.image_url,
       category: p.category,
       in_stock: p.in_stock,
+      featured: !!p.featured,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -75,6 +107,12 @@ export default function AdminDashboard() {
     await api.delete(`/products/${id}`);
     toast.success("Deleted");
     fetchProducts();
+  };
+
+  const resolveImg = (url) => {
+    if (!url) return "";
+    if (url.startsWith("/api/")) return `${process.env.REACT_APP_BACKEND_URL}${url}`;
+    return url;
   };
 
   if (loading || !user) {
@@ -87,10 +125,10 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen" data-testid="admin-dashboard">
-      <nav className="border-b border-[#1f1f1f] backdrop-blur bg-black/70">
+      <nav className="border-b border-[#1a1a1a] backdrop-blur bg-black/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="font-mono font-bold text-white uppercase tracking-[0.18em]" data-testid="admin-home-link">
-            {"<"}rice<span className="text-[#00d632]">.services</span>{"/>"} <span className="text-neutral-500">/ admin</span>
+            {"<"}rice<span className="text-[#00ff66]">.services</span>{"/>"} <span className="text-neutral-500">/ admin</span>
           </Link>
           <div className="flex items-center gap-3">
             <span className="label hidden sm:inline">{user.email}</span>
@@ -103,7 +141,7 @@ export default function AdminDashboard() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-5 gap-8">
         <section className="lg:col-span-2">
-          <div className="card p-6 border-2 border-white">
+          <div className="card-static p-6 border-2 border-white">
             <div className="label">// {editingId ? "edit_product" : "new_product"}</div>
             <h2 className="font-mono font-bold uppercase text-white text-2xl mt-2 tracking-tight">
               {editingId ? "edit" : "add"} product
@@ -121,19 +159,47 @@ export default function AdminDashboard() {
                 <input className="input-mono" value={form.category} data-testid="form-category-input"
                   onChange={(e) => setForm({ ...form, category: e.target.value })} />
               </Field>
-              <Field label="image url">
-                <input className="input-mono" required value={form.image_url} data-testid="form-image-input"
+
+              <Field label="product image">
+                {form.image_url && (
+                  <div className="mb-3 border border-[#1a1a1a] p-2 flex items-center gap-3">
+                    <img src={resolveImg(form.image_url)} alt="preview" className="w-16 h-16 object-cover border border-[#2a2a2a]" />
+                    <span className="font-mono text-xs text-neutral-400 truncate flex-1">{form.image_url}</span>
+                    <button type="button" onClick={() => setForm({ ...form, image_url: "" })} className="btn-ghost !py-1 !px-2 text-xs" data-testid="form-image-clear">x</button>
+                  </div>
+                )}
+                <label className="btn-ghost cursor-pointer w-full justify-center" data-testid="form-upload-label">
+                  {uploading ? "uploading..." : "+ upload image (jpg/png/webp, max 5mb)"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    className="hidden"
+                    onChange={handleUpload}
+                    disabled={uploading}
+                    data-testid="form-upload-input"
+                  />
+                </label>
+                <div className="mt-2 label">or paste url</div>
+                <input className="input-mono mt-1" value={form.image_url} data-testid="form-image-input"
                   onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://..." />
               </Field>
+
               <Field label="description">
                 <textarea className="input-mono min-h-[100px]" required value={form.description} data-testid="form-desc-input"
                   onChange={(e) => setForm({ ...form, description: e.target.value })} />
               </Field>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={form.in_stock} data-testid="form-stock-checkbox"
-                  onChange={(e) => setForm({ ...form, in_stock: e.target.checked })} />
-                <span className="label">in stock</span>
-              </label>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={form.in_stock} data-testid="form-stock-checkbox"
+                    onChange={(e) => setForm({ ...form, in_stock: e.target.checked })} />
+                  <span className="label">in stock</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" checked={form.featured} data-testid="form-featured-checkbox"
+                    onChange={(e) => setForm({ ...form, featured: e.target.checked })} />
+                  <span className="label" style={{ color: "#00ff66" }}>featured</span>
+                </label>
+              </div>
 
               <div className="flex gap-3 pt-2">
                 <button className="btn-mono flex-1 justify-center" disabled={busy} data-testid="form-submit-btn">
@@ -158,10 +224,13 @@ export default function AdminDashboard() {
           </div>
           <div className="space-y-3">
             {products.map((p) => (
-              <div key={p.id} className="card p-4 flex items-center gap-4" data-testid={`admin-row-${p.id}`}>
-                <img src={p.image_url} alt={p.name} className="w-16 h-16 object-cover border border-[#1f1f1f] grayscale" />
+              <div key={p.id} className="card-static p-4 flex items-center gap-4" data-testid={`admin-row-${p.id}`}>
+                <img src={resolveImg(p.image_url)} alt={p.name} className="w-16 h-16 object-cover border border-[#1a1a1a] grayscale" />
                 <div className="flex-1 min-w-0">
-                  <div className="font-mono font-bold uppercase text-white text-sm truncate">{p.name}</div>
+                  <div className="font-mono font-bold uppercase text-white text-sm truncate flex items-center gap-2">
+                    {p.name}
+                    {p.featured && <span className="chip chip-green !py-0.5 !px-1.5">★ featured</span>}
+                  </div>
                   <div className="font-mono text-xs text-neutral-500 truncate">{p.category} · {p.in_stock ? "in stock" : "sold out"}</div>
                 </div>
                 <div className="font-mono font-extrabold text-white">${Number(p.price).toFixed(2)}</div>
@@ -172,7 +241,7 @@ export default function AdminDashboard() {
               </div>
             ))}
             {products.length === 0 && (
-              <div className="card p-8 text-center font-mono text-neutral-500" data-testid="admin-empty">
+              <div className="card-static p-8 text-center font-mono text-neutral-500" data-testid="admin-empty">
                 no products yet — add your first.
               </div>
             )}

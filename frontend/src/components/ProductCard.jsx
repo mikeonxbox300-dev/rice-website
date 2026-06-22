@@ -1,26 +1,57 @@
+const BACKEND = process.env.REACT_APP_BACKEND_URL;
+
+function resolveImg(url) {
+  if (!url) return "";
+  if (url.startsWith("/api/")) return `${BACKEND}${url}`;
+  return url;
+}
+
+function isNew(createdAt) {
+  if (!createdAt) return false;
+  const days = (Date.now() - new Date(createdAt).getTime()) / 86400000;
+  return days >= 0 && days <= 7;
+}
+
 export default function ProductCard({ product, onBuy }) {
+  const newDrop = isNew(product.created_at);
+  const featured = !!product.featured;
+
   return (
     <div className="card flex flex-col group relative" data-testid={`product-card-${product.id}`}>
-      {/* corner accent */}
+      {/* corner accents */}
       <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
       <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
       <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
       <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
 
+      {/* Top-right badges */}
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5 items-end">
+        {featured && (
+          <span className="chip chip-green !py-1 !px-2" data-testid={`badge-featured-${product.id}`}>
+            ★ featured
+          </span>
+        )}
+        {newDrop && (
+          <span className="chip !py-1 !px-2" style={{ background: "#fff", color: "#000", borderColor: "#fff" }} data-testid={`badge-new-${product.id}`}>
+            new drop
+          </span>
+        )}
+        {!product.in_stock && (
+          <span className="chip !py-1 !px-2" style={{ background: "#ff3366", color: "#fff", borderColor: "#ff3366" }}>
+            sold out
+          </span>
+        )}
+      </div>
+
       <div className="relative aspect-[4/3] overflow-hidden border-b border-[#1a1a1a] bg-black">
         <img
-          src={product.image_url}
+          src={resolveImg(product.image_url)}
           alt={product.name}
           className="absolute inset-0 w-full h-full object-cover grayscale contrast-125 group-hover:grayscale-0 group-hover:scale-105 transition duration-700"
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
         <div className="absolute top-3 left-3 chip">{product.category}</div>
-        {!product.in_stock && (
-          <div className="absolute top-3 right-3 chip" style={{ background: "#fff", color: "#000", borderColor: "#fff" }}>
-            sold out
-          </div>
-        )}
         <div className="absolute bottom-3 left-3 label text-neutral-200 font-mono">
           // sku_{product.id.slice(0, 6)}
         </div>

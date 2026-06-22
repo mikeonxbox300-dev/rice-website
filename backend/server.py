@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, UploadFile, File
+from fastapi.responses import Response
 from dotenv import load_dotenv
 from pathlib import Path
 import os
@@ -15,6 +16,7 @@ import logging
 import uuid
 import bcrypt
 import jwt
+from storage import put_object, get_object, init_storage, APP_NAME
 
 # ---- Setup ----
 mongo_url = os.environ['MONGO_URL']
@@ -88,6 +90,7 @@ class Product(BaseModel):
     image_url: str
     category: str = "Digital"
     in_stock: bool = True
+    featured: bool = False
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -98,6 +101,7 @@ class ProductCreate(BaseModel):
     image_url: str
     category: Optional[str] = "Digital"
     in_stock: Optional[bool] = True
+    featured: Optional[bool] = False
 
 
 class ProductUpdate(BaseModel):
@@ -107,6 +111,7 @@ class ProductUpdate(BaseModel):
     image_url: Optional[str] = None
     category: Optional[str] = None
     in_stock: Optional[bool] = None
+    featured: Optional[bool] = None
 
 
 # ---- Routes ----
@@ -179,6 +184,58 @@ async def delete_product(product_id: str, current=Depends(get_current_admin)):
     return {"ok": True}
 
 
+ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+EXT_MAP = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}
+
+
+@api_router.post("/upload")
+async def upload_image(file: UploadFile = File(...), current=Depends(get_current_admin)):
+    content_type = (file.content_type or "").lower()
+    if content_type not in ALLOWED_IMAGE_TYPES:
+        raise HTTPException(status_code=400, detail="Only JPG/PNG/WEBP/GIF allowed")
+    data = await file.read()
+    if len(data) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Max 5 MB")
+    ext = EXT_MAP[content_type]
+    file_id = str(uuid.uuid4())
+    storage_path = f"{APP_NAME}/products/{file_id}.{ext}"
+    result = put_object(storage_path, data, content_type)
+    canonical = result.get("path", storage_path)
+    await db.files.insert_one({
+        "id": file_id,
+        "storage_path": canonical,
+        "content_type": content_type,
+        "size": result.get("size", len(data)),
+        "is_deleted": False,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    })
+    # public URL served by our backend
+    public_url = f"/api/files/{canonical}"
+    return {"url": public_url, "path": canonical}
+
+
+@api_router.get("/files/{path:path}")
+async def serve_file(path: str):
+    record = await db.files.find_one({"storage_path": path, "is_deleted": False})
+    if not record:
+        raise HTTPException(status_code=404, detail="File not found")
+    try:
+        data, ct = get_object(path)
+    except Exception:
+        raise HTTPException(status_code=404, detail="File not found")
+    return Response(
+        content=data,
+        media_type=record.get("content_type", ct),
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
+    )
+
+
+@api_router.get("/categories")
+async def list_categories():
+    cats = await db.products.distinct("category")
+    return sorted([c for c in cats if c])
+
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -195,6 +252,10 @@ app.add_middleware(
 async def startup():
     await db.users.create_index("email", unique=True)
     await db.products.create_index("id", unique=True)
+    try:
+        init_storage()
+    except Exception as e:
+        logger.warning("Storage init deferred: %s", e)
 
     existing = await db.users.find_one({"email": ADMIN_EMAIL})
     if not existing:

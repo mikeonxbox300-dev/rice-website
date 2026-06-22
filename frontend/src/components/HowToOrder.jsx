@@ -40,7 +40,9 @@ export default function HowToOrder({ cashappTag, discordUrl }) {
             </h2>
           </div>
           <div className="font-mono text-xs text-neutral-500 max-w-sm">
-            Every order is handled in-Discord by a real person. No bots, no Stripe queues.
+            Need help? Open a ticket in Discord or email
+            <a href="mailto:respectrice97@gmail.com" className="text-white hover:text-[#00ff66] ml-1" data-testid="how-email-link">respectrice97@gmail.com</a>.
+            For educational use only.
           </div>
         </div>
 
