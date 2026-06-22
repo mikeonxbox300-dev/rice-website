@@ -1,0 +1,104 @@
+{
+  "theme_and_archetype": {
+    "theme": "light",
+    "archetype": "Archetype 3 (Pastel & Soft) fused with Neo-Brutalism",
+    "description": "A striking, high-contrast creator storefront. Uses soft pastel/off-white backgrounds juxtaposed with harsh, brutalist 2px solid black borders and solid hard drop shadows. Perfectly fits a Discord-native, Cashapp-driven digital shop because it feels raw, un-corporate, and highly gamified. This is the anti-SaaS.",
+    "emotional_tone": "Playful, bold, underground, highly tactical but friendly."
+  },
+  "typography": {
+    "heading_font": "Unbounded",
+    "body_font": "Outfit",
+    "accent_font": "JetBrains Mono",
+    "rules": {
+      "h1": "text-5xl sm:text-6xl md:text-7xl font-black tracking-tighter uppercase",
+      "h2": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase",
+      "h3": "text-xl sm:text-2xl font-bold uppercase",
+      "body": "text-base font-medium leading-relaxed",
+      "labels": "font-mono text-xs uppercase tracking-[0.2em]"
+    }
+  },
+  "colors": {
+    "background": "#F4F4F0",
+    "surface": "#FFFFFF",
+    "text_primary": "#111111",
+    "text_secondary": "#555555",
+    "border": "#111111",
+    "accents": {
+      "cashapp_green": "#00D632",
+      "discord_blurple": "#5865F2",
+      "highlight_yellow": "#FFD600",
+      "alert_red": "#FF3366",
+      "soft_mint": "#E0F7FA",
+      "soft_lavender": "#E6E6FA"
+    }
+  },
+  "surface_strategies": {
+    "cards": "bg-white border-2 border-[#111111] shadow-[6px_6px_0px_0px_#111111] rounded-none",
+    "cards_hover": "hover:shadow-[2px_2px_0px_0px_#111111] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200",
+    "buttons_primary": "bg-[#111111] text-white border-2 border-[#111111] shadow-[4px_4px_0px_0px_#00D632] hover:shadow-[0px_0px_0px_0px_#00D632] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200 font-bold uppercase px-6 py-3",
+    "buttons_discord": "bg-[#5865F2] text-white border-2 border-[#111111] shadow-[4px_4px_0px_0px_#111111] hover:shadow-[0px_0px_0px_0px_#111111] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200 font-bold uppercase px-6 py-3 flex items-center justify-center gap-2",
+    "buttons_cashapp": "bg-[#00D632] text-black border-2 border-[#111111] shadow-[4px_4px_0px_0px_#111111] hover:shadow-[0px_0px_0px_0px_#111111] hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-200 font-bold uppercase px-6 py-3 flex items-center justify-center gap-2",
+    "modals": "bg-white border-4 border-[#111111] shadow-[12px_12px_0px_0px_#111111] p-8 rounded-none",
+    "inputs": "bg-[#F4F4F0] border-2 border-[#111111] focus:ring-0 focus:outline-none focus:bg-white shadow-[2px_2px_0px_0px_#111111] focus:shadow-[4px_4px_0px_0px_#5865F2] transition-all duration-200 p-3 rounded-none text-[#111111]"
+  },
+  "layout_and_spacing": {
+    "philosophy": "Visible structure. Exposed grids. Thick borders everywhere. High asymmetry.",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full",
+    "product_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8",
+    "spacing_scale": "Use p-6, p-8, and p-12 aggressively to give breathing room inside the thick borders."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Physical press effect. Reduce drop shadow to 0px and translate element X and Y to simulate pushing a real physical button.",
+    "transitions": "transition-all duration-200 ease-out"
+  },
+  "icons_and_assets": {
+    "libraries_required": ["react-icons"],
+    "usage": "Use FaDiscord, SiCashapp from react-icons. Icons should be large and chunky to fit the bold typography."
+  },
+  "components": {
+    "hero": "Asymmetric bento grid layout. Massive typography. Include a Marquee tape (react-fast-marquee) for 'DIGITAL GOODS • FAST DELIVERY • DISCORD COMMUNITY • $CASHAPP READY'. The hero should prominently feature the 'Join Discord' CTA.",
+    "how_to_order_section": "3-column grid layout for desktop. Each step is a brutally styled card. Step 1: Send to Cashapp ($mike2shifty2). Step 2: Screenshot. Step 3: Open Ticket in Discord. Highly visual, use huge mono-font numbers (1, 2, 3) in highlight_yellow backgrounds.",
+    "product_card": "Image on top with a solid border-b-2 border-black. Info below in a padded section. Price in large Unbounded font. Buy button stretches full width at the bottom, overlapping the card's inner padding.",
+    "purchase_modal": "Instead of a standard checkout, it's an 'Instructions' modal triggered by 'Buy'. It shows the Cashapp cashtag with a 'Copy' button, the item total, and a giant 'Join Discord to Claim' CTA button.",
+    "admin_dashboard": "Clean neo-brutalist table at /admin. Forms to add/edit/delete products. Uses Shadcn components but heavily customized with the 2px border and hard shadow styles. Needs a simple Admin Login page first.",
+    "navigation": "Sticky top bar, solid background, 2px bottom border. Contains Logo on left, Discord Join CTA on right."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_graphic",
+        "url": "https://images.unsplash.com/photo-1626218174358-7769486c4b79",
+        "description": "Dark gaming setup, to be used inside a bordered card in the hero section to set the creator aesthetic."
+      },
+      {
+        "category": "product_placeholder_1",
+        "url": "https://images.unsplash.com/photo-1622737133809-d95047b9e673",
+        "description": "Floating cubes and glowing yellow spheres - great for '3D Asset Pack'"
+      },
+      {
+        "category": "product_placeholder_2",
+        "url": "https://images.unsplash.com/photo-1622547748225-3fc4abd2cca0",
+        "description": "Blue and white round illustration - great for 'UI Kit'"
+      },
+      {
+        "category": "product_placeholder_3",
+        "url": "https://images.unsplash.com/photo-1617791160505-6f00504e3519",
+        "description": "Pink green and blue abstract painting - great for 'Stream Overlay'"
+      },
+      {
+        "category": "product_placeholder_4",
+        "url": "https://images.pexels.com/photos/18419508/pexels-photo-18419508.jpeg",
+        "description": "Abstract neon geometric - great for 'Discord PFP Pack'"
+      }
+    ]
+  },
+  "specific_instructions_for_main_agent": [
+    "CRITICAL: Build the UI using standard HTML + Tailwind CSS. Avoid unstyled Shadcn components for the storefront to maintain the raw Brutalist look. You may use Shadcn for the Dialog/Modal, but MUST customize it to have hard borders (`border-4 border-black`) and hard shadows (`shadow-[12px_12px_0px_0px_#111111]`).",
+    "CRITICAL: Implement the Cashapp payment logic accurately as requested. Use cashtag: $mike2shifty2. The Discord link is: https://discord.gg/6MQsDPwQCe.",
+    "CRITICAL: Ensure the `data-testid` attribute is applied to all interactive elements (buttons, inputs, links, product cards).",
+    "Install `react-fast-marquee` via yarn to create a brutalist ticker section.",
+    "Install `react-icons` via yarn.",
+    "Store the products in a simple React state or context for the MVP, allowing the Admin panel to CRUD them in memory (or local storage).",
+    "Ensure the fonts Unbounded, Outfit, and JetBrains Mono are imported via Google Fonts."
+  ]
+}
