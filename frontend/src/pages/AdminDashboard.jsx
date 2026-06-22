@@ -14,6 +14,7 @@ export default function AdminDashboard() {
   const [editingId, setEditingId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [analytics, setAnalytics] = useState(null);
 
   useEffect(() => {
     if (!loading && !user) navigate("/admin/login");
@@ -24,9 +25,23 @@ export default function AdminDashboard() {
     setProducts(data);
   };
 
+  const fetchAnalytics = async () => {
+    try {
+      const { data } = await api.get("/admin/analytics");
+      setAnalytics(data);
+    } catch { /* ignore */ }
+  };
+
   useEffect(() => {
-    if (user) fetchProducts();
+    if (user) { fetchProducts(); fetchAnalytics(); }
   }, [user]);
+
+  const restock = async (id) => {
+    await api.put(`/products/${id}`, { in_stock: true });
+    toast.success("Restocked");
+    fetchProducts();
+    fetchAnalytics();
+  };
 
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
@@ -142,6 +157,50 @@ export default function AdminDashboard() {
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-5 gap-8">
+        {analytics && (
+          <section className="lg:col-span-5" data-testid="analytics-panel">
+            <div className="card-static p-6">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <div>
+                  <div className="label">// analytics.live</div>
+                  <h2 className="font-mono font-bold uppercase text-white text-xl mt-1 tracking-tight">buy-intent leaderboard</h2>
+                </div>
+                <div className="flex gap-2 items-center">
+                  <span className="chip">total: <span className="text-white ml-1">{analytics.total_intents}</span></span>
+                  <span className="chip chip-green">24h: <span className="ml-1">{analytics.total_24h}</span></span>
+                  <span className="chip">auto sold-out @ {analytics.sold_out_threshold} / {analytics.sold_out_window_min}m</span>
+                </div>
+              </div>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full font-mono text-sm" data-testid="analytics-table">
+                  <thead>
+                    <tr className="text-left text-neutral-500 border-b border-[#1a1a1a]">
+                      <th className="py-2 label">product</th>
+                      <th className="py-2 label">24h</th>
+                      <th className="py-2 label">7d</th>
+                      <th className="py-2 label">all</th>
+                      <th className="py-2 label">status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analytics.rows.map((r) => (
+                      <tr key={r.product_id} className="border-b border-[#0f0f0f]" data-testid={`analytics-row-${r.product_id}`}>
+                        <td className="py-2 text-white truncate max-w-[280px]">{r.name}</td>
+                        <td className="py-2 text-[#b026ff] font-bold">{r.intents_24h}</td>
+                        <td className="py-2 text-neutral-300">{r.intents_7d}</td>
+                        <td className="py-2 text-neutral-500">{r.intents_all}</td>
+                        <td className="py-2">
+                          {r.in_stock ? <span className="chip chip-green">in stock</span> : <span className="chip" style={{background:"#ff3366",color:"#fff",borderColor:"#ff3366"}}>sold out</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="lg:col-span-2">
           <div className="card-static p-6 border-2 border-white">
             <div className="label">// {editingId ? "edit_product" : "new_product"}</div>
@@ -246,6 +305,9 @@ export default function AdminDashboard() {
                 </div>
                 <div className="font-mono font-extrabold text-white">${Number(p.price).toFixed(2)}</div>
                 <div className="flex gap-2">
+                  {!p.in_stock && (
+                    <button onClick={() => restock(p.id)} className="btn-ghost !py-2 !px-3 text-xs hover:!bg-[#b026ff] hover:!border-[#b026ff]" data-testid={`admin-restock-${p.id}`}>restock</button>
+                  )}
                   <button onClick={() => startEdit(p)} className="btn-ghost !py-2 !px-3 text-xs" data-testid={`admin-edit-${p.id}`}>edit</button>
                   <button onClick={() => remove(p.id)} className="btn-ghost !py-2 !px-3 text-xs hover:!bg-[#ff3366] hover:!border-[#ff3366]" data-testid={`admin-delete-${p.id}`}>del</button>
                 </div>

@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { FaDiscord, FaCopy, FaCheck } from "react-icons/fa";
 import { SiCashapp } from "react-icons/si";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import api from "@/lib/api";
 
 export default function BuyModal({ open, onClose, product, cashappTag, discordUrl }) {
@@ -139,6 +140,17 @@ export default function BuyModal({ open, onClose, product, cashappTag, discordUr
               <FaDiscord /> Join & Open Ticket
             </a>
           </Step>
+
+          <div className="pt-2 border-t border-[#1a1a1a] text-center">
+            <Link
+              to="/legal"
+              data-testid="modal-legal-link"
+              onClick={onClose}
+              className="font-mono text-xs text-neutral-500 hover:text-[#b026ff] underline underline-offset-4"
+            >
+              By purchasing you agree to the ./legal &amp; educational-use notice
+            </Link>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
