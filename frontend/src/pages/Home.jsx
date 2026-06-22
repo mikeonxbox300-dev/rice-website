@@ -28,28 +28,31 @@ export default function Home() {
       <Navbar discordUrl={config.discord_url} />
       <Hero discordUrl={config.discord_url} />
 
-      <section id="products" className="py-20">
+      <section id="products" className="py-24 border-t border-[#1a1a1a]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+          <div className="flex items-end justify-between mb-12 flex-wrap gap-4">
             <div>
               <div className="label">// inventory.list</div>
-              <h2 className="font-mono font-bold uppercase text-white text-3xl sm:text-4xl md:text-5xl tracking-tighter mt-2">
-                the catalog
+              <h2 className="font-mono font-extrabold uppercase text-white text-3xl sm:text-4xl md:text-5xl tracking-tighter mt-2">
+                the <span className="text-[#00ff66] glow-green">catalog</span>
               </h2>
             </div>
-            <div className="font-mono text-xs text-neutral-500">
-              {loading ? "loading..." : `${products.length} item${products.length === 1 ? "" : "s"}`}
+            <div className="flex items-center gap-2">
+              <span className="status-dot" />
+              <span className="font-mono text-xs text-neutral-400 uppercase tracking-[0.2em]">
+                {loading ? "loading..." : `${products.length} item${products.length === 1 ? "" : "s"} available`}
+              </span>
             </div>
           </div>
 
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="card aspect-[4/5] animate-pulse" />
+                <div key={i} className="card-static aspect-[4/5] animate-pulse" />
               ))}
             </div>
           ) : products.length === 0 ? (
-            <div className="card p-10 text-center text-neutral-500" data-testid="empty-products">
+            <div className="card-static p-10 text-center text-neutral-500" data-testid="empty-products">
               No products available yet. Come back soon.
             </div>
           ) : (

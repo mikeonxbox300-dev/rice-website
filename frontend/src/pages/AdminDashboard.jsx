@@ -89,8 +89,8 @@ export default function AdminDashboard() {
     <div className="min-h-screen" data-testid="admin-dashboard">
       <nav className="border-b border-[#1f1f1f] backdrop-blur bg-black/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link to="/" className="font-mono font-bold text-white uppercase tracking-[0.15em]" data-testid="admin-home-link">
-            {"<"}shifty/shop{"/>"} <span className="text-neutral-500">/ admin</span>
+          <Link to="/" className="font-mono font-bold text-white uppercase tracking-[0.18em]" data-testid="admin-home-link">
+            {"<"}rice<span className="text-[#00d632]">.services</span>{"/>"} <span className="text-neutral-500">/ admin</span>
           </Link>
           <div className="flex items-center gap-3">
             <span className="label hidden sm:inline">{user.email}</span>

@@ -12,6 +12,7 @@ export default function App() {
     <div className="App">
       <CodeRain />
       <div className="code-rain-veil" />
+      <div className="scanlines" />
       <div className="app-shell">
         <AuthProvider>
           <BrowserRouter>

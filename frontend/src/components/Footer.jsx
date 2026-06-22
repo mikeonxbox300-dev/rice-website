@@ -6,11 +6,11 @@ export default function Footer({ discordUrl, cashappTag }) {
     <footer className="mt-20 border-t border-[#1f1f1f]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
-          <div className="font-mono font-bold text-white uppercase tracking-[0.15em]">
-            {"<"}shifty/shop{"/>"}
+          <div className="font-mono font-bold text-white uppercase tracking-[0.18em]">
+            {"<"}rice<span className="text-[#00d632]">.services</span>{"/>"}
           </div>
           <p className="mt-3 text-sm text-neutral-500 max-w-xs">
-            A small-batch digital goods shop. Run from a terminal. Delivered through Discord.
+            Digital goods, ordered through Discord, paid through Cashapp. Built and shipped by humans, not bots.
           </p>
         </div>
         <div>
@@ -39,7 +39,7 @@ export default function Footer({ discordUrl, cashappTag }) {
       </div>
       <div className="border-t border-[#1f1f1f]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between text-xs font-mono text-neutral-600">
-          <span>{"// © " + new Date().getFullYear() + " shifty/shop"}</span>
+          <span>{"// © " + new Date().getFullYear() + " rice.services"}</span>
           <span>{"build: stable.001"}</span>
         </div>
       </div>
