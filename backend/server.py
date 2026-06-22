@@ -244,6 +244,8 @@ async def list_categories():
 
 
 DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+SOLD_OUT_THRESHOLD = int(os.environ.get("SOLD_OUT_THRESHOLD", "10"))
+SOLD_OUT_WINDOW_MIN = int(os.environ.get("SOLD_OUT_WINDOW_MIN", "60"))
 
 
 @api_router.post("/notify/buy")
@@ -252,29 +254,94 @@ async def notify_buy(body: BuyNotify, request: Request):
     product = await db.products.find_one({"id": body.product_id}, {"_id": 0})
     if not product:
         raise HTTPException(status_code=404, detail="Product not found")
-    if not DISCORD_WEBHOOK_URL:
-        return {"ok": False, "reason": "webhook not configured"}
     ip = request.client.host if request.client else "unknown"
-    try:
-        import requests as _req
-        payload = {
-            "username": "rice.services · buy intent",
-            "embeds": [{
-                "title": f"🛒 Buy intent: {product['name']}",
-                "description": f"**${product['price']:.2f}** · {product.get('category', 'Digital')}",
-                "color": 0xb026ff,
-                "fields": [
-                    {"name": "Cashtag", "value": CASHAPP_TAG, "inline": True},
-                    {"name": "IP", "value": f"`{ip}`", "inline": True},
-                ],
-                "footer": {"text": "Tell them to send Cashapp + screenshot + open a ticket."},
-            }],
-        }
-        _req.post(DISCORD_WEBHOOK_URL, json=payload, timeout=5)
-    except Exception as e:
-        logger.warning("Webhook failed: %s", e)
-        return {"ok": False}
+    now = datetime.now(timezone.utc)
+
+    # Persist intent for analytics
+    await db.buy_intents.insert_one({
+        "id": str(uuid.uuid4()),
+        "product_id": body.product_id,
+        "ip": ip,
+        "ts": now.isoformat(),
+    })
+
+    # Auto sold-out check
+    if product.get("in_stock", True):
+        window_start = (now - timedelta(minutes=SOLD_OUT_WINDOW_MIN)).isoformat()
+        recent = await db.buy_intents.count_documents({
+            "product_id": body.product_id,
+            "ts": {"$gte": window_start},
+        })
+        if recent >= SOLD_OUT_THRESHOLD:
+            await db.products.update_one({"id": body.product_id}, {"$set": {"in_stock": False}})
+            logger.info("Auto sold-out: %s (%d in %dm)", body.product_id, recent, SOLD_OUT_WINDOW_MIN)
+
+    # Fire webhook
+    if DISCORD_WEBHOOK_URL:
+        try:
+            import requests as _req
+            payload = {
+                "username": "rice.services · buy intent",
+                "embeds": [{
+                    "title": f"🛒 Buy intent: {product['name']}",
+                    "description": f"**${product['price']:.2f}** · {product.get('category', 'Digital')}",
+                    "color": 0xb026ff,
+                    "fields": [
+                        {"name": "Cashtag", "value": CASHAPP_TAG, "inline": True},
+                        {"name": "IP", "value": f"`{ip}`", "inline": True},
+                    ],
+                    "footer": {"text": "Tell them to send Cashapp + screenshot + open a ticket."},
+                }],
+            }
+            _req.post(DISCORD_WEBHOOK_URL, json=payload, timeout=5)
+        except Exception as e:
+            logger.warning("Webhook failed: %s", e)
     return {"ok": True}
+
+
+@api_router.get("/admin/analytics")
+async def admin_analytics(current=Depends(get_current_admin)):
+    now = datetime.now(timezone.utc)
+    h24 = (now - timedelta(hours=24)).isoformat()
+    d7 = (now - timedelta(days=7)).isoformat()
+
+    pipeline_all = [{"$group": {"_id": "$product_id", "count": {"$sum": 1}}}]
+    pipeline_24h = [{"$match": {"ts": {"$gte": h24}}}] + pipeline_all
+    pipeline_7d = [{"$match": {"ts": {"$gte": d7}}}] + pipeline_all
+
+    async def agg(p):
+        out = {}
+        async for r in db.buy_intents.aggregate(p):
+            out[r["_id"]] = r["count"]
+        return out
+
+    all_counts = await agg(pipeline_all)
+    h24_counts = await agg(pipeline_24h)
+    d7_counts = await agg(pipeline_7d)
+    total = await db.buy_intents.count_documents({})
+    total_24h = await db.buy_intents.count_documents({"ts": {"$gte": h24}})
+
+    products = await db.products.find({}, {"_id": 0}).to_list(1000)
+    rows = [
+        {
+            "product_id": p["id"],
+            "name": p["name"],
+            "price": p["price"],
+            "in_stock": p.get("in_stock", True),
+            "intents_24h": h24_counts.get(p["id"], 0),
+            "intents_7d": d7_counts.get(p["id"], 0),
+            "intents_all": all_counts.get(p["id"], 0),
+        }
+        for p in products
+    ]
+    rows.sort(key=lambda r: r["intents_24h"], reverse=True)
+    return {
+        "total_intents": total,
+        "total_24h": total_24h,
+        "sold_out_threshold": SOLD_OUT_THRESHOLD,
+        "sold_out_window_min": SOLD_OUT_WINDOW_MIN,
+        "rows": rows,
+    }
 
 
 app.include_router(api_router)

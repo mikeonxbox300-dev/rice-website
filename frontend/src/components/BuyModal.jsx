@@ -7,17 +7,20 @@ import api from "@/lib/api";
 
 export default function BuyModal({ open, onClose, product, cashappTag, discordUrl }) {
   const [copied, setCopied] = useState(false);
+  const [qty, setQty] = useState(1);
 
   useEffect(() => {
     if (open && product?.id) {
+      setQty(1);
       // fire-and-forget webhook ping
       api.post("/notify/buy", { product_id: product.id }).catch(() => {});
     }
   }, [open, product?.id]);
 
   if (!product) return null;
+  const total = Number(product.price) * qty;
 
-  const cashappUrl = `https://cash.app/${cashappTag.replace(/^\$/, "$")}`;
+  const cashappUrl = `https://cash.app/${cashappTag.replace(/^\$/, "$")}/${total.toFixed(2)}`;
   const handleCopy = () => {
     navigator.clipboard.writeText(cashappTag);
     setCopied(true);
@@ -42,8 +45,45 @@ export default function BuyModal({ open, onClose, product, cashappTag, discordUr
             </DialogTitle>
           </DialogHeader>
           <div className="mt-2 font-mono text-3xl font-extrabold text-white">
-            ${Number(product.price).toFixed(2)}
+            ${total.toFixed(2)}
+            <span className="ml-2 text-sm font-mono text-neutral-500">
+              ({qty} × ${Number(product.price).toFixed(2)})
+            </span>
           </div>
+
+          {/* Quantity selector */}
+          <div className="mt-4 flex items-center gap-3" data-testid="qty-selector">
+            <span className="label">amount</span>
+            <div className="flex items-center border border-[#2a2a2a]">
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.max(1, q - 1))}
+                className="px-3 py-2 font-mono text-white hover:bg-[#b026ff] hover:text-white transition"
+                data-testid="qty-minus"
+                aria-label="decrease quantity"
+              >−</button>
+              <input
+                type="number"
+                min="1"
+                max="99"
+                value={qty}
+                onChange={(e) => {
+                  const v = parseInt(e.target.value, 10);
+                  setQty(Number.isFinite(v) && v >= 1 ? Math.min(99, v) : 1);
+                }}
+                className="w-14 text-center bg-transparent text-white font-mono font-bold focus:outline-none"
+                data-testid="qty-input"
+              />
+              <button
+                type="button"
+                onClick={() => setQty((q) => Math.min(99, q + 1))}
+                className="px-3 py-2 font-mono text-white hover:bg-[#b026ff] hover:text-white transition"
+                data-testid="qty-plus"
+                aria-label="increase quantity"
+              >+</button>
+            </div>
+          </div>
+
           {product.warning && (
             <div className="mt-3 border border-[#3a1a4f] bg-[rgba(176,38,255,0.08)] p-3 text-xs font-mono text-[#d8a5ff]" data-testid="modal-warning">
               <span className="text-[#ffd600] font-bold">⚠ WARNING</span> · {product.warning}
@@ -75,7 +115,7 @@ export default function BuyModal({ open, onClose, product, cashappTag, discordUr
               className="btn-cash mt-3 w-full justify-center"
               data-testid="modal-cashapp-link"
             >
-              <SiCashapp /> Open Cashapp · ${Number(product.price).toFixed(2)}
+              <SiCashapp /> Open Cashapp · ${total.toFixed(2)}
             </a>
           </Step>
 
