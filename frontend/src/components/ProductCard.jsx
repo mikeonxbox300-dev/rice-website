@@ -19,10 +19,10 @@ export default function ProductCard({ product, onBuy }) {
   return (
     <div className="card flex flex-col group relative" data-testid={`product-card-${product.id}`}>
       {/* corner accents */}
-      <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
-      <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
-      <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
-      <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00ff66] opacity-0 group-hover:opacity-100 transition" />
+      <div className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#b026ff] opacity-0 group-hover:opacity-100 transition" />
+      <div className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#b026ff] opacity-0 group-hover:opacity-100 transition" />
+      <div className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#b026ff] opacity-0 group-hover:opacity-100 transition" />
+      <div className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#b026ff] opacity-0 group-hover:opacity-100 transition" />
 
       {/* Top-right badges */}
       <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5 items-end">
@@ -68,7 +68,7 @@ export default function ProductCard({ product, onBuy }) {
         </p>
         <div className="mt-5 flex items-center justify-between">
           <div className="font-mono font-extrabold text-white text-2xl" data-testid={`product-price-${product.id}`}>
-            <span className="text-[#00ff66] mr-1">$</span>{Number(product.price).toFixed(2)}
+            <span className="text-[#b026ff] mr-1">$</span>{Number(product.price).toFixed(2)}
           </div>
           <button
             disabled={!product.in_stock}

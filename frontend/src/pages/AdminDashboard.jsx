@@ -128,7 +128,7 @@ export default function AdminDashboard() {
       <nav className="border-b border-[#1a1a1a] backdrop-blur bg-black/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link to="/" className="font-mono font-bold text-white uppercase tracking-[0.18em]" data-testid="admin-home-link">
-            {"<"}rice<span className="text-[#00ff66]">.services</span>{"/>"} <span className="text-neutral-500">/ admin</span>
+            {"<"}rice<span className="text-[#b026ff]">.services</span>{"/>"} <span className="text-neutral-500">/ admin</span>
           </Link>
           <div className="flex items-center gap-3">
             <span className="label hidden sm:inline">{user.email}</span>
@@ -197,7 +197,7 @@ export default function AdminDashboard() {
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={form.featured} data-testid="form-featured-checkbox"
                     onChange={(e) => setForm({ ...form, featured: e.target.checked })} />
-                  <span className="label" style={{ color: "#00ff66" }}>featured</span>
+                  <span className="label" style={{ color: "#b026ff" }}>featured</span>
                 </label>
               </div>
 

@@ -33,7 +33,7 @@ export default function AdminLogin() {
         <Link to="/" className="label hover:text-white" data-testid="login-back-link">
           {"<-"} ./home
         </Link>
-        <div className="card p-8 mt-4 border-2 border-white" style={{ boxShadow: "12px 12px 0 0 #00d632" }}>
+        <div className="card p-8 mt-4 border-2 border-white" style={{ boxShadow: "12px 12px 0 0 #b026ff" }}>
           <div className="label">// auth.exec</div>
           <h1 className="font-mono font-bold uppercase text-white text-3xl tracking-tighter mt-2">
             admin login<span className="caret h-6 ml-1 align-middle inline-block"></span>

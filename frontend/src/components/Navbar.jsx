@@ -10,9 +10,9 @@ export default function Navbar({ discordUrl }) {
           data-testid="nav-logo"
           className="flex items-center gap-2 font-mono font-bold tracking-tight text-white"
         >
-          <span className="text-[#00d632] text-lg">{"<"}</span>
-          <span className="text-lg uppercase tracking-[0.18em]">rice<span className="text-[#00d632]">.services</span></span>
-          <span className="text-[#00d632] text-lg">{"/>"}</span>
+          <span className="text-[#b026ff] text-lg">{"<"}</span>
+          <span className="text-lg uppercase tracking-[0.18em]">rice<span className="text-[#b026ff]">.services</span></span>
+          <span className="text-[#b026ff] text-lg">{"/>"}</span>
         </Link>
 
         <div className="flex items-center gap-3">

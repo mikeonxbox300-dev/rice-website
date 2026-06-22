@@ -7,7 +7,7 @@ const steps = [
     title: "send cashapp",
     body: "Send the exact item total to our cashtag.",
     icon: <SiCashapp size={26} />,
-    accent: "#00ff66",
+    accent: "#b026ff",
     label: "$ pay --to $mike2shifty2",
   },
   {
@@ -36,12 +36,12 @@ export default function HowToOrder({ cashappTag, discordUrl }) {
           <div>
             <div className="label">// how_to_order.md</div>
             <h2 className="font-mono font-extrabold uppercase text-white text-3xl sm:text-4xl md:text-5xl tracking-tighter mt-2">
-              three steps. <span className="text-[#00ff66] glow-green">zero friction.</span>
+              three steps. <span className="text-[#b026ff] glow-green">zero friction.</span>
             </h2>
           </div>
           <div className="font-mono text-xs text-neutral-500 max-w-sm">
             Need help? Open a ticket in Discord or email
-            <a href="mailto:respectrice97@gmail.com" className="text-white hover:text-[#00ff66] ml-1" data-testid="how-email-link">respectrice97@gmail.com</a>.
+            <a href="mailto:respectrice97@gmail.com" className="text-white hover:text-[#b026ff] ml-1" data-testid="how-email-link">respectrice97@gmail.com</a>.
             For educational use only.
           </div>
         </div>
@@ -52,7 +52,7 @@ export default function HowToOrder({ cashappTag, discordUrl }) {
               <div className="flex items-center justify-between mb-5">
                 <span
                   className="font-mono font-extrabold text-6xl"
-                  style={{ color: s.accent, textShadow: s.accent === "#00ff66" ? "0 0 18px rgba(0,255,102,0.4)" : "none" }}
+                  style={{ color: s.accent, textShadow: s.accent === "#b026ff" ? "0 0 18px rgba(176,38,255,0.4)" : "none" }}
                 >
                   {s.n}
                 </span>
@@ -79,7 +79,7 @@ export default function HowToOrder({ cashappTag, discordUrl }) {
             <FaDiscord size={18} /> Open Discord
           </a>
           <span className="chip" data-testid="cashapp-tag-text">
-            cashtag: <span className="text-[#00ff66] font-bold ml-1">{cashappTag}</span>
+            cashtag: <span className="text-[#b026ff] font-bold ml-1">{cashappTag}</span>
           </span>
         </div>
       </div>

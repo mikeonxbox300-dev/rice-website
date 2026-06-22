@@ -20,7 +20,7 @@ export default function BuyModal({ open, onClose, product, cashappTag, discordUr
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         data-testid="buy-modal"
-        className="!bg-[#0a0a0a] !border-2 !border-white !rounded-none !p-0 max-w-lg !shadow-[12px_12px_0px_0px_#00d632]"
+        className="!bg-[#0a0a0a] !border-2 !border-white !rounded-none !p-0 max-w-lg !shadow-[12px_12px_0px_0px_#b026ff]"
       >
         <div className="p-6 border-b border-[#1f1f1f]">
           <div className="flex items-center justify-between">
@@ -41,7 +41,7 @@ export default function BuyModal({ open, onClose, product, cashappTag, discordUr
           <Step n="01" title="Send via Cashapp">
             <div className="flex items-center gap-2 mt-2">
               <div
-                className="flex-1 font-mono text-sm bg-[#0e0e0e] border border-[#1f1f1f] px-3 py-2 text-[#00d632] font-bold"
+                className="flex-1 font-mono text-sm bg-[#0e0e0e] border border-[#1f1f1f] px-3 py-2 text-[#b026ff] font-bold"
                 data-testid="modal-cashapp-tag"
               >
                 {cashappTag}

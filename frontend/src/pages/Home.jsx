@@ -46,14 +46,23 @@ export default function Home() {
       <Navbar discordUrl={config.discord_url} />
       <Hero discordUrl={config.discord_url} />
 
-      <section id="products" className="py-24 border-t border-[#1a1a1a]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="products" className="py-24 border-t border-[#1a1a1a] relative">
+        {/* subtle radial glow behind catalog */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[400px] rounded-full opacity-60"
+          style={{ background: "radial-gradient(ellipse, rgba(176,38,255,0.10) 0%, transparent 70%)" }}
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
             <div>
-              <div className="label">// inventory.list</div>
+              <div className="label">// the_arsenal.list</div>
               <h2 className="font-mono font-extrabold uppercase text-white text-3xl sm:text-4xl md:text-5xl tracking-tighter mt-2">
-                the <span className="text-[#00ff66] glow-green">catalog</span>
+                the <span className="text-[#b026ff] glow-green">arsenal</span>
               </h2>
+              <p className="mt-3 font-mono text-sm text-neutral-500 max-w-lg">
+                Nuke bots, Nitro generators, raid kits and more. Browse the stock — every item below is in-stock and ships through Discord.
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <span className="status-dot" />
@@ -76,7 +85,7 @@ export default function Home() {
                     className={
                       "font-mono uppercase text-xs tracking-[0.18em] px-3 py-2 border transition " +
                       (active
-                        ? "bg-[#00ff66] text-black border-[#00ff66]"
+                        ? "bg-[#b026ff] text-black border-[#b026ff]"
                         : "bg-transparent text-neutral-400 border-[#1a1a1a] hover:border-white hover:text-white")
                     }
                   >

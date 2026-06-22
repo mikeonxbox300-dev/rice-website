@@ -10,7 +10,7 @@ export default function Footer({ discordUrl, cashappTag }) {
           <span className="font-mono text-xs text-[#ffd600] uppercase tracking-[0.18em] mt-0.5">⚠ notice</span>
           <p className="font-mono text-xs sm:text-sm text-neutral-400 leading-relaxed">
             We are not responsible for anything that happens outside of this server.
-            Whatever we offer is for <span className="text-white underline decoration-[#00ff66] underline-offset-4">educational</span> purposes only.
+            Whatever we offer is for <span className="text-white underline decoration-[#b026ff] underline-offset-4">educational</span> purposes only.
           </p>
         </div>
       </div>
@@ -18,7 +18,7 @@ export default function Footer({ discordUrl, cashappTag }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
           <div className="font-mono font-bold text-white uppercase tracking-[0.18em]">
-            {"<"}rice<span className="text-[#00ff66]">.services</span>{"/>"}
+            {"<"}rice<span className="text-[#b026ff]">.services</span>{"/>"}
           </div>
           <p className="mt-3 text-sm text-neutral-500 max-w-xs">
             Digital goods, ordered through Discord, paid through Cashapp. Built and shipped by humans, not bots.
@@ -58,7 +58,7 @@ export default function Footer({ discordUrl, cashappTag }) {
             </a>
           </div>
           <div className="mt-4 font-mono text-xs text-neutral-500">
-            cashtag: <span className="text-[#00ff66]">{cashappTag}</span>
+            cashtag: <span className="text-[#b026ff]">{cashappTag}</span>
           </div>
         </div>
       </div>
