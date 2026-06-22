@@ -31,6 +31,7 @@ export default function Footer({ discordUrl, cashappTag }) {
             <a href="#products" className="text-neutral-400 hover:text-white">./products</a>
             <a href="#how-to-order" className="text-neutral-400 hover:text-white">./how-to-order</a>
             <Link to="/admin/login" data-testid="footer-admin-link" className="text-neutral-400 hover:text-white">./admin</Link>
+            <Link to="/legal" data-testid="footer-legal-link" className="text-neutral-400 hover:text-white">./legal</Link>
           </div>
         </div>
 

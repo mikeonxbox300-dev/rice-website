@@ -4,7 +4,7 @@ import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
-const empty = { name: "", price: "", description: "", image_url: "", category: "Digital", in_stock: true, featured: false };
+const empty = { name: "", price: "", description: "", image_url: "", category: "Digital", in_stock: true, featured: false, warning: "" };
 
 export default function AdminDashboard() {
   const { user, loading, logout } = useAuth();
@@ -69,6 +69,7 @@ export default function AdminDashboard() {
         category: form.category || "Digital",
         in_stock: !!form.in_stock,
         featured: !!form.featured,
+        warning: form.warning || null,
       };
       if (editingId) {
         await api.put(`/products/${editingId}`, payload);
@@ -98,6 +99,7 @@ export default function AdminDashboard() {
       category: p.category,
       in_stock: p.in_stock,
       featured: !!p.featured,
+      warning: p.warning || "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -187,6 +189,15 @@ export default function AdminDashboard() {
               <Field label="description">
                 <textarea className="input-mono min-h-[100px]" required value={form.description} data-testid="form-desc-input"
                   onChange={(e) => setForm({ ...form, description: e.target.value })} />
+              </Field>
+              <Field label="warning / risk note (optional)">
+                <textarea
+                  className="input-mono min-h-[70px]"
+                  value={form.warning}
+                  data-testid="form-warning-input"
+                  placeholder="e.g. self-bot · may flag account · educational use only"
+                  onChange={(e) => setForm({ ...form, warning: e.target.value })}
+                />
               </Field>
               <div className="flex flex-wrap gap-4">
                 <label className="flex items-center gap-2 cursor-pointer">

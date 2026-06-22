@@ -1,11 +1,20 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FaDiscord, FaCopy, FaCheck } from "react-icons/fa";
 import { SiCashapp } from "react-icons/si";
 import { toast } from "sonner";
+import api from "@/lib/api";
 
 export default function BuyModal({ open, onClose, product, cashappTag, discordUrl }) {
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (open && product?.id) {
+      // fire-and-forget webhook ping
+      api.post("/notify/buy", { product_id: product.id }).catch(() => {});
+    }
+  }, [open, product?.id]);
+
   if (!product) return null;
 
   const cashappUrl = `https://cash.app/${cashappTag.replace(/^\$/, "$")}`;
@@ -35,6 +44,11 @@ export default function BuyModal({ open, onClose, product, cashappTag, discordUr
           <div className="mt-2 font-mono text-3xl font-extrabold text-white">
             ${Number(product.price).toFixed(2)}
           </div>
+          {product.warning && (
+            <div className="mt-3 border border-[#3a1a4f] bg-[rgba(176,38,255,0.08)] p-3 text-xs font-mono text-[#d8a5ff]" data-testid="modal-warning">
+              <span className="text-[#ffd600] font-bold">⚠ WARNING</span> · {product.warning}
+            </div>
+          )}
         </div>
 
         <div className="p-6 space-y-5">

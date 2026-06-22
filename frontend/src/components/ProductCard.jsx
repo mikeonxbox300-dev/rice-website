@@ -66,6 +66,11 @@ export default function ProductCard({ product, onBuy }) {
         <p className="mt-2 text-sm text-neutral-400 leading-relaxed flex-1">
           {product.description}
         </p>
+        {product.warning && (
+          <div className="mt-3 border border-[#3a1a4f] bg-[rgba(176,38,255,0.06)] p-2 text-xs font-mono text-[#d8a5ff]" data-testid={`product-warning-${product.id}`}>
+            <span className="text-[#ffd600]">⚠</span> {product.warning}
+          </div>
+        )}
         <div className="mt-5 flex items-center justify-between">
           <div className="font-mono font-extrabold text-white text-2xl" data-testid={`product-price-${product.id}`}>
             <span className="text-[#b026ff] mr-1">$</span>{Number(product.price).toFixed(2)}

@@ -91,6 +91,7 @@ class Product(BaseModel):
     category: str = "Digital"
     in_stock: bool = True
     featured: bool = False
+    warning: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
@@ -102,6 +103,7 @@ class ProductCreate(BaseModel):
     category: Optional[str] = "Digital"
     in_stock: Optional[bool] = True
     featured: Optional[bool] = False
+    warning: Optional[str] = None
 
 
 class ProductUpdate(BaseModel):
@@ -112,6 +114,11 @@ class ProductUpdate(BaseModel):
     category: Optional[str] = None
     in_stock: Optional[bool] = None
     featured: Optional[bool] = None
+    warning: Optional[str] = None
+
+
+class BuyNotify(BaseModel):
+    product_id: str
 
 
 # ---- Routes ----
@@ -234,6 +241,40 @@ async def serve_file(path: str):
 async def list_categories():
     cats = await db.products.distinct("category")
     return sorted([c for c in cats if c])
+
+
+DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
+
+
+@api_router.post("/notify/buy")
+async def notify_buy(body: BuyNotify, request: Request):
+    """Fire-and-forget Discord webhook ping when a buyer opens a Buy modal."""
+    product = await db.products.find_one({"id": body.product_id}, {"_id": 0})
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found")
+    if not DISCORD_WEBHOOK_URL:
+        return {"ok": False, "reason": "webhook not configured"}
+    ip = request.client.host if request.client else "unknown"
+    try:
+        import requests as _req
+        payload = {
+            "username": "rice.services · buy intent",
+            "embeds": [{
+                "title": f"🛒 Buy intent: {product['name']}",
+                "description": f"**${product['price']:.2f}** · {product.get('category', 'Digital')}",
+                "color": 0xb026ff,
+                "fields": [
+                    {"name": "Cashtag", "value": CASHAPP_TAG, "inline": True},
+                    {"name": "IP", "value": f"`{ip}`", "inline": True},
+                ],
+                "footer": {"text": "Tell them to send Cashapp + screenshot + open a ticket."},
+            }],
+        }
+        _req.post(DISCORD_WEBHOOK_URL, json=payload, timeout=5)
+    except Exception as e:
+        logger.warning("Webhook failed: %s", e)
+        return {"ok": False}
+    return {"ok": True}
 
 
 app.include_router(api_router)
