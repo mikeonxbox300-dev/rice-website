@@ -15,6 +15,8 @@ export default function AdminDashboard() {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [analytics, setAnalytics] = useState(null);
+  const [winSel, setWinSel] = useState("24h");
+  const [catFilter, setCatFilter] = useState("all");
 
   useEffect(() => {
     if (!loading && !user) navigate("/admin/login");
@@ -27,9 +29,18 @@ export default function AdminDashboard() {
 
   const fetchAnalytics = async () => {
     try {
-      const { data } = await api.get("/admin/analytics");
+      const { data } = await api.get(`/admin/analytics?window=${winSel}&category=${encodeURIComponent(catFilter)}`);
       setAnalytics(data);
     } catch { /* ignore */ }
+  };
+
+  useEffect(() => { if (user) fetchAnalytics(); }, [user, winSel, catFilter]);
+
+  const resetAnalytics = async () => {
+    if (!window.confirm("Purge ALL buy-intent history? This cannot be undone.")) return;
+    const { data } = await api.delete("/admin/analytics");
+    toast.success(`Purged ${data.deleted} intents`);
+    fetchAnalytics();
   };
 
   useEffect(() => {
@@ -165,10 +176,17 @@ export default function AdminDashboard() {
                   <div className="label">// analytics.live</div>
                   <h2 className="font-mono font-bold uppercase text-white text-xl mt-1 tracking-tight">buy-intent leaderboard</h2>
                 </div>
-                <div className="flex gap-2 items-center">
-                  <span className="chip">total: <span className="text-white ml-1">{analytics.total_intents}</span></span>
-                  <span className="chip chip-green">24h: <span className="ml-1">{analytics.total_24h}</span></span>
-                  <span className="chip">auto sold-out @ {analytics.sold_out_threshold} / {analytics.sold_out_window_min}m</span>
+                <div className="flex gap-2 items-center flex-wrap">
+                  <select value={winSel} onChange={(e) => setWinSel(e.target.value)} data-testid="analytics-window" className="input-mono !w-auto !py-1 !px-2 text-xs">
+                    <option value="1h">1h</option><option value="24h">24h</option><option value="7d">7d</option><option value="30d">30d</option><option value="all">all</option>
+                  </select>
+                  <select value={catFilter} onChange={(e) => setCatFilter(e.target.value)} data-testid="analytics-category" className="input-mono !w-auto !py-1 !px-2 text-xs">
+                    <option value="all">all categories</option>
+                    {[...new Set(products.map((p) => p.category).filter(Boolean))].map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                  <span className="chip chip-green">window: <span className="ml-1">{analytics.total_window}</span></span>
+                  <span className="chip">all-time: <span className="text-white ml-1">{analytics.total_all}</span></span>
+                  <button onClick={resetAnalytics} data-testid="analytics-reset-btn" className="btn-ghost !py-1 !px-2 text-xs hover:!bg-[#ff3366] hover:!border-[#ff3366]">reset</button>
                 </div>
               </div>
               <div className="mt-4 overflow-x-auto">
@@ -176,9 +194,8 @@ export default function AdminDashboard() {
                   <thead>
                     <tr className="text-left text-neutral-500 border-b border-[#1a1a1a]">
                       <th className="py-2 label">product</th>
-                      <th className="py-2 label">24h</th>
-                      <th className="py-2 label">7d</th>
-                      <th className="py-2 label">all</th>
+                      <th className="py-2 label">category</th>
+                      <th className="py-2 label">intents</th>
                       <th className="py-2 label">status</th>
                     </tr>
                   </thead>
@@ -186,9 +203,8 @@ export default function AdminDashboard() {
                     {analytics.rows.map((r) => (
                       <tr key={r.product_id} className="border-b border-[#0f0f0f]" data-testid={`analytics-row-${r.product_id}`}>
                         <td className="py-2 text-white truncate max-w-[280px]">{r.name}</td>
-                        <td className="py-2 text-[#b026ff] font-bold">{r.intents_24h}</td>
-                        <td className="py-2 text-neutral-300">{r.intents_7d}</td>
-                        <td className="py-2 text-neutral-500">{r.intents_all}</td>
+                        <td className="py-2 text-neutral-400">{r.category}</td>
+                        <td className="py-2 text-[#b026ff] font-bold">{r.intents_window}</td>
                         <td className="py-2">
                           {r.in_stock ? <span className="chip chip-green">in stock</span> : <span className="chip" style={{background:"#ff3366",color:"#fff",borderColor:"#ff3366"}}>sold out</span>}
                         </td>

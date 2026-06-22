@@ -299,8 +299,50 @@ async def notify_buy(body: BuyNotify, request: Request):
     return {"ok": True}
 
 
+@api_router.delete("/admin/analytics")
+async def reset_analytics(current=Depends(get_current_admin)):
+    result = await db.buy_intents.delete_many({})
+    return {"ok": True, "deleted": result.deleted_count}
+
+
 @api_router.get("/admin/analytics")
-async def admin_analytics(current=Depends(get_current_admin)):
+async def admin_analytics(
+    window: str = "24h",
+    category: Optional[str] = None,
+    current=Depends(get_current_admin),
+):
+    now = datetime.now(timezone.utc)
+    deltas = {"1h": timedelta(hours=1), "24h": timedelta(hours=24), "7d": timedelta(days=7), "30d": timedelta(days=30), "all": None}
+    delta = deltas.get(window, timedelta(hours=24))
+    match = {} if delta is None else {"ts": {"$gte": (now - delta).isoformat()}}
+
+    counts = {}
+    async for r in db.buy_intents.aggregate([{"$match": match}, {"$group": {"_id": "$product_id", "count": {"$sum": 1}}}]):
+        counts[r["_id"]] = r["count"]
+    total_window = sum(counts.values())
+
+    pq = {"category": category} if category and category != "all" else {}
+    products = await db.products.find(pq, {"_id": 0}).to_list(1000)
+    rows = [
+        {
+            "product_id": p["id"],
+            "name": p["name"],
+            "category": p.get("category", "Digital"),
+            "in_stock": p.get("in_stock", True),
+            "intents_window": counts.get(p["id"], 0),
+        }
+        for p in products
+    ]
+    rows.sort(key=lambda r: r["intents_window"], reverse=True)
+    return {
+        "window": window,
+        "category": category or "all",
+        "total_window": total_window,
+        "total_all": await db.buy_intents.count_documents({}),
+        "sold_out_threshold": SOLD_OUT_THRESHOLD,
+        "sold_out_window_min": SOLD_OUT_WINDOW_MIN,
+        "rows": rows,
+    }
     now = datetime.now(timezone.utc)
     h24 = (now - timedelta(hours=24)).isoformat()
     d7 = (now - timedelta(days=7)).isoformat()
